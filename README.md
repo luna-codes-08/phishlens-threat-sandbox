@@ -1,19 +1,23 @@
-PhishLens — Threat Intelligence & Phishing Forensic Sandbox
+
+🛡️ PhishLens — Threat Intelligence & Phishing Forensic Sandbox
 
 Tech Stack: Python 3.11 | Vercel Serverless | MITRE ATT&CK | DNS & Entropy Intel | Pytest CI/CD
-Live Demo: https://phishlens-threat-sandbox.vercel.app (Replace with your live Vercel URL after deployment)
-PhishLens is a zero-trust, serverless Security Operations Center (SOC) triage and forensic analysis sandbox. It safely inspects suspicious URLs and raw email headers without visiting malicious links or executing payloads, automating Indicator of Compromise (IoC) extraction, live DNS enrichment, and MITRE ATT&CK mapping in real time.
+🌐 Live Demo: https://phishlens-threat-sandbox.vercel.app (Replace with your live Vercel link after deployment)
 
-Security Engineering Highlights
+🔍 Overview
 
-• Zero-Interaction Static Forensics: Eliminates analyst exposure to drive-by downloads and tracking pixels by parsing URL structures, Punycode encodings, and email authentication headers offline.
-• Algorithmic Brand & DGA Detection: Combines Levenshtein Edit Distance (to catch typosquatting against financial and enterprise brands) with Shannon Entropy scoring (to flag Domain Generation Algorithms).
-• Actionable SOC Telemetry: Converts raw forensic rules into deterministic risk scores (0–100), clear verdicts (CLEAN, SUSPICIOUS, MALICIOUS), and structured JSON telemetry mapped to MITRE ATT&CK techniques.
-• Automated DevSecOps Pipeline: Modular Python engine validated on every commit via automated Pytest regression suites in GitHub Actions and deployed as stateless serverless functions on Vercel.
+PhishLens is a zero-trust, serverless Security Operations Center (SOC) triage and phishing forensic sandbox. It safely inspects suspicious URLs and raw email headers without visiting malicious links or executing payloads, automating Indicator of Compromise (IoC) extraction, live DNS enrichment, and MITRE ATT&CK mapping in real time.
 
-System Architecture
+⚡ Key Features & Security Engineering
 
-text
+• 🔒 Zero-Interaction Static Forensics: Parses URL structures, Punycode encodings, and email authentication headers safely without triggering drive-by downloads or tracking pixels.
+• 🎯 Brand Typosquatting & Homograph Detection: Uses Levenshtein Edit Distance to catch lookalike domains targeting major banks and SaaS platforms, plus xn-- Punycode spoofing checks.
+• 📡 Live Threat Intelligence & DGA Detection: Performs real-time DNS A-record resolution and calculates Shannon Entropy on subdomains to flag Domain Generation Algorithms (DGA).
+• 📧 Email Header Authentication Forensics: Audits SPF, DKIM, and DMARC results, flags From vs. Reply-To mismatches, and scans embedded URLs and risky attachments (.exe, .ps1, .vbs, .iso).
+• ⚙️ Automated DevSecOps CI/CD: Validated on every commit using Pytest regression suites in GitHub Actions and deployed as stateless serverless functions on Vercel.
+
+🏗️ System Architecture
+
 [ index.html (SOC Web Console) ]
         |
         |  POST /api/scan (JSON Payload)
@@ -35,11 +39,10 @@ text
         +-- [ engine/threat_intel.py ]
               |-- Live DNS A-Record Resolution
               +-- Subdomain Shannon Entropy (DGA Detection)
-Use code with caution.
 
-Repository Structure
 
-text
+📂 Project Directory Tree
+
 phishlens-threat-sandbox/
 |-- .github/
 |   +-- workflows/
@@ -58,9 +61,9 @@ phishlens-threat-sandbox/
 |-- requirements.txt             # Python dependencies
 |-- vercel.json                  # Serverless routing configuration
 +-- README.md                    # Project documentation
-Use code with caution.
 
-MITRE ATT&CK Detection Coverage
+
+🧭 MITRE ATT&CK Coverage
 
 • T1566.001 — Spearphishing Attachment / Email: Detects SPF, DKIM, and DMARC authentication failures in email headers.
 • T1566.002 — Spearphishing Link: Flags credential-masking @ authority symbols and credential-harvesting URL lures.
@@ -71,21 +74,21 @@ MITRE ATT&CK Detection Coverage
 • T1656 — Impersonation: Alerts on mismatches between display From and Reply-To email addresses.
 • T1204.002 — User Execution (Malicious File): Flags references to high-risk executable or script attachments (.exe, .ps1, .vbs, .iso, .lnk).
 
-REST API Usage
 
-Query the live serverless endpoint directly via curl or integrate it into SOAR playbooks:
-bash
+🔌 API Usage Example
+
+Send a POST request to /api/scan to analyze a suspicious URL or email header programmatically:
+
 curl -X POST https://phishlens-threat-sandbox.vercel.app/api/scan \
   -H "Content-Type: application/json" \
   -d '{
     "mode": "url",
     "artifact": "http://secure-hdfcbank-kyc.xyz"
   }'
-Use code with caution.
 
-Sample Telemetry Response
 
-json
+Sample JSON Response:
+
 {
   "verdict": "MALICIOUS",
   "threat_score": 95,
@@ -102,22 +105,20 @@ json
   ],
   "scan_time_ms": 14.32
 }
-Use code with caution.
 
-Quick Deployment & Local Testing
+🚀 Deployment & Local Testing
 
 
-Deploy to Vercel
+☁️ Deploy Live on Vercel
 
-1. Fork or clone this repository to your GitHub account.
-2. Import phishlens-threat-sandbox into Vercel (vercel.com/new).
-3. Leave all build settings as default (vercel.json handles routing automatically) and click Deploy.
+1. Push or fork this repository on GitHub.
+2. Open Vercel (vercel.com/new) and import phishlens-threat-sandbox.
+3. Keep all default settings (vercel.json handles routing automatically) and click Deploy.
 
-Run Security Tests Locally
+🧪 Run Automated Security Tests Locally
 
-bash
+
 git clone https://github.com/luna-codes-08/phishlens-threat-sandbox.git
 cd phishlens-threat-sandbox
 pip install -r requirements.txt
 pytest -v
-Use code with caution.
