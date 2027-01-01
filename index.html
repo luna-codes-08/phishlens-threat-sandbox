@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishLens | Threat Intel & Phishing Sandbox</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #090d16; color: #e2e8f0; margin: 0; padding: 24px; }
+    .wrap { max-width: 920px; margin: auto; }
+    h1 { color: #10b981; margin-bottom: 4px; }
+    .sub { color: #94a3b8; margin-bottom: 20px; }
+    .panel { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
+    select, textarea, button { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #374151; background: #0f172a; color: #f8fafc; font-size: 14px; box-sizing: border-box; }
+    button { background: #059669; border: none; font-weight: 600; cursor: pointer; margin-top: 12px; }
+    button:hover { background: #047857; }
+    .samples { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sample-btn { width: auto; background: #1e293b; font-size: 12px; padding: 6px 10px; margin-top: 0; }
+    .verdict { padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .MALICIOUS { background: #7f1d1d; color: #fecaca; }
+    .SUSPICIOUS { background: #78350f; color: #fde68a; }
+    .CLEAN { background: #064e3b; color: #a7f3d0; }
+    ul { margin: 10px 0; padding-left: 20px; color: #cbd5e1; }
+    pre { background: #020617; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; color: #34d399; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>PhishLens Threat Intel Sandbox</h1>
+    <div class="sub">Static URL Forensics, Email Header Authentication (SPF/DKIM/DMARC), Live DNS & MITRE ATT&CK Mapping</div>
+
+    <div class="panel">
+      <label>Load Sample Threat Artifacts</label>
+      <div class="samples">
+        <button class="sample-btn" onclick="loadSample('url', 'http://secure-hdfcbank-kyc.xyz')">Typosquatting + HTTP</button>
+        <button class="sample-btn" onclick="loadSample('url', 'https://xn--pple-43d.com')">IDN Homograph Attack</button>
+        <button class="sample-btn" onclick="loadSample('email', 'From: Security <alert@sbi.co.in>\nReply-To: attacker@evil-drop.tk\nAuthentication-Results: spf=fail dkim=fail dmarc=fail\nSubject: Urgent KYC Expired\nVerify immediately at http://198.51.100')">Spoofed Email Header</button>
+        <button class="sample-btn" onclick="loadSample('url', 'https://github.com')">Clean URL</button>
+      </div>
+
+      <label for="mode">Artifact Type</label>
+      <select id="mode">
+        <option value="url">Suspicious URL / Domain</option>
+        <option value="email">Raw Email Header & Body</option>
+      </select>
+
+      <label for="artifact" style="margin-top:12px;">Paste URL or Raw Email</label>
+      <textarea id="artifact" rows="4">http://secure-hdfcbank-kyc.xyz</textarea>
+
+      <button onclick="runScan()">Analyze Threat Artifact</button>
+    </div>
+
+    <div class="panel" id="outputPanel" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="verdictTag" class="verdict"></span>
+        <span id="scanMeta" style="font-size:13px; color:#94a3b8;"></span>
+      </div>
+      <ul id="findingsList"></ul>
+      <pre id="rawJson"></pre>
+    </div>
+  </div>
+
+  <script>
+    function loadSample(mode, text) {
+      document.getElementById('mode').value = mode;
+      document.getElementById('artifact').value = text;
+      runScan();
+    }
+
+    async function runScan() {
+      const mode = document.getElementById('mode').value;
+      const artifact = document.getElementById('artifact').value;
+      const res = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, artifact })
+      });
+      const data = await res.json();
+
+      document.getElementById('outputPanel').style.display = 'block';
+      const tag = document.getElementById('verdictTag');
+      tag.textContent = `${data.verdict} | THREAT SCORE: ${data.threat_score}/100`;
+      tag.className = `verdict ${data.verdict}`;
+      document.getElementById('scanMeta').textContent = `MITRE: ${data.mitre_attack.join(', ')} | ${data.scan_time_ms}ms`;
+
+      const list = document.getElementById('findingsList');
+      list.innerHTML = data.forensic_findings.map(f => `<li>${f}</li>`).join('');
+      document.getElementById('rawJson').textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>
