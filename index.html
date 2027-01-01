@@ -3,167 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PhishLens | SOC Threat Intel & Forensic Sandbox</title>
+  <title>PhishLens | Autonomous Threat Intelligence & Forensic Sandbox</title>
   <style>
-    :root { --bg: #070b14; --card: #0f172a; --border: #1e293b; --accent: #10b981; --text: #e2e8f0; --muted: #94a3b8; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; }
-    nav { background: #0b1120; border-bottom: 1px solid var(--border); padding: 14px 20px; position: sticky; top: 0; z-index: 10; }
-    .nav-inner { max-width: 980px; margin: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .brand { font-weight: 800; font-size: 18px; color: var(--accent); letter-spacing: 0.4px; }
+    :root {
+      --bg: #04070d;
+      --surface: #0b1120;
+      --card: #0f172a;
+      --border: #1e293b;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --cyan: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), transparent 55%),
+                        linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text);
+      margin: 0;
+      line-height: 1.5;
+    }
+    /* NAVBAR */
+    nav {
+      background: rgba(4, 7, 13, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-inner {
+      max-width: 1060px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #04070d; font-size: 16px;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .brand { font-weight: 800; font-size: 19px; letter-spacing: -0.3px; color: #fff; }
+    .brand span { color: var(--accent); }
+    .status-pill {
+      font-size: 11px; font-weight: 600; color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 9px; border-radius: 999px; display: flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn { background: transparent; border: 1px solid transparent; color: var(--muted); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
-    .tab-btn.active { background: #064e3b; color: #a7f3d0; border-color: #059669; }
-    .wrap { max-width: 980px; margin: 22px auto; padding: 0 18px; }
-    .page { display: none; }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.2s;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(30, 41, 59, 0.7); }
+    .tab-btn.active { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+
+    /* HERO */
+    .hero { max-width: 1060px; margin: 28px auto 18px; padding: 0 18px; text-align: center; }
+    .hero-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--cyan); background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(24px, 4vw, 36px); margin: 0 0 10px; font-weight: 800; letter-spacing: -0.6px; }
+    .hero h1 span { background: linear-gradient(90deg, #10b981, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: var(--muted); max-width: 650px; margin: 0 auto 22px; font-size: 14px; }
+
+    /* LAYOUT & CARDS */
+    .wrap { max-width: 1060px; margin: 0 auto 40px; padding: 0 18px; }
+    .page { display: none; animation: fadeIn 0.25s ease; }
     .page.active { display: block; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
-    h2 { margin-top: 0; font-size: 19px; color: #f8fafc; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    select, textarea, .primary-btn { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 14px; box-sizing: border-box; }
-    .primary-btn { background: #059669; border: none; font-weight: 700; cursor: pointer; margin-top: 12px; }
-    .primary-btn:hover { background: #047857; }
-    .samples { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .sample-btn { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 12px; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
-    .verdict { padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 12px; }
-    .MALICIOUS { background: #7f1d1d; color: #fecaca; }
-    .SUSPICIOUS { background: #78350f; color: #fde68a; }
-    .CLEAN { background: #064e3b; color: #a7f3d0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .mitre-card { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 14px; }
-    .mitre-id { color: var(--accent); font-weight: 700; font-size: 13px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .metric-card {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; text-align: left;
+    }
+    .metric-val { font-size: 22px; font-weight: 800; color: #fff; }
+    .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px; margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    h2 { margin: 0; font-size: 18px; font-weight: 700; color: #fff; }
+    label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 8px; }
+
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .preset-chip {
+      background: #0b1120; border: 1px solid #334155; color: #cbd5e1;
+      font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 8px; cursor: pointer; transition: 0.2s;
+    }
+    .preset-chip:hover { border-color: var(--accent); color: #fff; background: rgba(16, 185, 129, 0.1); }
+
+    select, textarea {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #04070d; color: #f8fafc; font-size: 14px; font-family: inherit; transition: 0.2s;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+    .cta-btn {
+      width: 100%; padding: 13px; border-radius: 10px; border: none;
+      background: linear-gradient(90deg, #10b981, #059669); color: #04070d;
+      font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 14px;
+      box-shadow: 0 4px 20px var(--accent-glow); transition: 0.2s;
+    }
+    .cta-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .cta-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* RESULT DISPLAY */
+    .result-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .score-ring {
+      width: 74px; height: 74px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 4px solid var(--accent); background: #04070d; flex-shrink: 0;
+    }
+    .score-num { font-size: 22px; font-weight: 900; line-height: 1; }
+    .score-sub { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .badge { padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 12px; letter-spacing: 0.5px; display: inline-block; }
+    .MALICIOUS { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .SUSPICIOUS { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .CLEAN { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    .finding-item {
+      background: #04070d; border-left: 3px solid var(--accent);
+      padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; font-size: 13px;
+    }
+    pre {
+      background: #04070d; border: 1px solid #1e293b; padding: 14px;
+      border-radius: 10px; overflow-x: auto; font-size: 12px; color: #38bdf8; margin: 12px 0 0;
+    }
+    .copy-sm {
+      background: #1e293b; border: 1px solid #334155; color: #e2e8f0;
+      font-size: 11px; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+    }
+
+    /* TABLES & GRID */
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #1e293b; }
-    th { color: var(--muted); }
-    pre { background: #020617; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; color: #34d399; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .mitre-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+    .mitre-box {
+      background: #04070d; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; cursor: pointer; transition: 0.2s;
+    }
+    .mitre-box:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .mitre-code { color: var(--accent); font-weight: 800; font-size: 13px; margin-bottom: 4px; }
+    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 16px; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
+
   <nav>
     <div class="nav-inner">
-      <div class="brand">PhishLens SOC</div>
+      <div class="brand-wrap">
+        <div class="logo-icon">P</div>
+        <div class="brand">Phish<span>Lens</span></div>
+        <div class="status-pill"><span class="dot"></span>ENGINE ONLINE</div>
+      </div>
       <div class="tabs">
-        <button class="tab-btn active" onclick="showPage('scanner', this)">Forensic Sandbox</button>
-        <button class="tab-btn" onclick="showPage('feed', this)">Live Threat Feed</button>
-        <button class="tab-btn" onclick="showPage('mitre', this)">MITRE ATT&CK Matrix</button>
-        <button class="tab-btn" onclick="showPage('api', this)">API & Architecture</button>
+        <button class="tab-btn active" onclick="switchTab('scanner', this)">Threat Sandbox</button>
+        <button class="tab-btn" onclick="switchTab('feed', this)">Live IoC Feed</button>
+        <button class="tab-btn" onclick="switchTab('mitre', this)">MITRE ATT&CK</button>
+        <button class="tab-btn" onclick="switchTab('docs', this)">SOAR API & Docs</button>
       </div>
     </div>
   </nav>
 
-  <div class="wrap">
-    <!-- PAGE 1: FORENSIC SANDBOX -->
+  <section class="hero">
+    <div class="hero-tag">Zero-Trust SOC Triage Platform</div>
+    <h1>Inspect Phishing Infrastructure <span>Without Exposure</span></h1>
+    <p>Static URL forensics, IDN Punycode homograph detection, RFC-5322 email authentication audits, and live Shannon entropy DGA scoring mapped to MITRE ATT&CK.</p>
+  </section>
+
+  <main class="wrap">
+    <!-- TAB 1: SANDBOX -->
     <div id="scanner" class="page active">
-      <div class="panel">
-        <h2>Static URL & Email Header Forensic Scanner</h2>
-        <label>Red-Team Simulation Presets</label>
-        <div class="samples">
-          <button class="sample-btn" onclick="loadSample('url', 'http://secure-hdfcbank-kyc.xyz')">Banking Typosquat</button>
-          <button class="sample-btn" onclick="loadSample('url', 'https://xn--pple-43d.com')">IDN Homograph (xn--)</button>
-          <button class="sample-btn" onclick="loadSample('url', 'http://x9k2m8q4z7v1p3w6.xyz')">High-Entropy DGA</button>
-          <button class="sample-btn" onclick="loadSample('email', 'From: Alert <security@sbi.co.in>\nReply-To: drop@evil.tk\nAuthentication-Results: spf=fail dkim=fail dmarc=fail\nSubject: Urgent KYC Suspended\nVerify at http://198.51.100')">Spoofed Email Header</button>
-          <button class="sample-btn" onclick="loadSample('url', 'https://github.com')">Clean Baseline</button>
-        </div>
-
-        <label for="mode">Artifact Type</label>
-        <select id="mode">
-          <option value="url">Suspicious URL / Domain</option>
-          <option value="email">Raw Email Header & Body</option>
-        </select>
-
-        <label for="artifact" style="margin-top:12px;">Artifact Payload</label>
-        <textarea id="artifact" rows="4">http://secure-hdfcbank-kyc.xyz</textarea>
-
-        <button class="primary-btn" onclick="runScan()">Execute Forensic Inspection</button>
-      </div>
-
-      <div class="panel" id="outputPanel" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span id="verdictTag" class="verdict"></span>
-          <span id="scanMeta" style="font-size:13px; color:#94a3b8;"></span>
-        </div>
-        <ul id="findingsList" style="margin:12px 0; padding-left:20px;"></ul>
-        <pre id="rawJson"></pre>
-      </div>
-    </div>
-
-    <!-- PAGE 2: LIVE THREAT FEED -->
-    <div id="feed" class="page">
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2>Recent SOC Telemetry & IoC Feed</h2>
-          <button class="sample-btn" onclick="loadFeed()">Refresh Feed</button>
-        </div>
-        <p style="color:#94a3b8; font-size:13px;">Real-time log of analyzed phishing lures, spoofed headers, and MITRE ATT&CK tags.</p>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr><th>Timestamp</th><th>Type</th><th>Artifact</th><th>Verdict</th><th>Score</th><th>MITRE</th></tr>
-            </thead>
-            <tbody id="feedBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- PAGE 3: MITRE ATT&CK MATRIX -->
-    <div id="mitre" class="page">
-      <div class="panel">
-        <h2>MITRE ATT&CK Detection Coverage</h2>
-        <p style="color:#94a3b8; font-size:13px;">Adversarial techniques actively detected by the PhishLens Python engine.</p>
-        <div class="grid">
-          <div class="mitre-card"><div class="mitre-id">T1566.001 — Spearphishing Email</div><p style="font-size:13px;">Audits SPF, DKIM, and DMARC header failures to flag spoofed mail relays.</p></div>
-          <div class="mitre-card"><div class="mitre-id">T1566.002 — Spearphishing Link</div><p style="font-size:13px;">Detects '@' credential-masking URL authorities and KYC/MFA lure keywords.</p></div>
-          <div class="mitre-card"><div class="mitre-id">T1036.005 — Match Legitimate Name</div><p style="font-size:13px;">Flags Internationalized Domain Name (IDN) Punycode ('xn--') homograph attacks.</p></div>
-          <div class="mitre-card"><div class="mitre-id">T1583.001 — Acquire Infrastructure</div><p style="font-size:13px;">Computes Levenshtein edit distance against protected financial and SaaS brands.</p></div>
-          <div class="mitre-card"><div class="mitre-id">T1568.002 — DGA Domains</div><p style="font-size:13px;">Measures Shannon entropy (&ge; 3.8) on subdomains to catch algorithmic C2 domains.</p></div>
-          <div class="mitre-card"><div class="mitre-id">T1656 — Impersonation</div><p style="font-size:13px;">Cross-checks display 'From' headers against 'Reply-To' drop addresses.</p></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- PAGE 4: API & ARCHITECTURE -->
-    <div id="api" class="page">
-      <div class="panel">
-        <h2>SOAR / SIEM REST API Integration</h2>
-        <p style="color:#94a3b8; font-size:13px;">Automate phishing triage in Splunk, Wazuh, or Shuffle SOAR via the stateless POST endpoint:</p>
-        <pre>curl -X POST https://vercel.app \
-  -H "Content-Type: application/json" \
-  -d '{"mode": "url", "artifact": "http://secure-hdfcbank-kyc.xyz"}'</pre>
-        <h3 style="font-size:15px; margin-top:16px;">Pipeline Execution Flow</h3>
-        <pre>[index.html UI] ---> [api/scan.py Gateway] ---> [url_forensics.py + email_forensics.py + threat_intel.py]</pre>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    function showPage(id, btn) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      btn.classList.add('active');
-      if (id === 'feed') loadFeed();
-    }
-
-    function loadSample(mode, text) {
-      document.getElementById('mode').value = mode;
-      document.getElementById('artifact').value = text;
-      runScan();
-    }
-
-    async function runScan() {
-      const mode = document.getElementById('mode').value;
-      const artifact = document.getElementById('artifact').value;
-      const res = await fetch('/api/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode, artifact })
-      });
-      const data = await res.json();
-
-      document.getElementById('outputPanel').style.display = 'block';
-      const tag = document.getElementById('verdictTag');
-      tag.textContent = `${data.verdict} | THREAT SCORE: ${data.threat_score}/100`;
-      tag.className = `verdict ${data.verdict}`;
-      document.getElementById('scanMeta').textContent = `MITRE: ${data.mitre_attack.join(', ')} | ${data.scan_time_ms}ms`;
-
-      const list = document.getElementById('findingsList');
+      <div class="metrics">
+        <div class="metric-card"><div class="metric-val" id="mTotal">3</div><div class="metric-lbl">Artifacts Analyzed</div></div>
