@@ -4,10 +4,25 @@ import os
 import sys
 import time
 
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT_DIR)
 from engine import analyze_url, analyze_email
 
 class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        html_path = os.path.join(ROOT_DIR, "index.html")
+        if os.path.exists(html_path):
+            with open(html_path, "rb") as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(content)
+        else:
+            self.send_response(404)
+            self.end_headers()
+            self.wfile.write(b"index.html not found in root folder")
+
     def do_POST(self):
         start = time.time()
         length = int(self.headers.get("Content-Length", 0))
